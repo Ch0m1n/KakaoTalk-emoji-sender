@@ -26,6 +26,7 @@ namespace AgitCon {
     entered=0;seen=0;current=true;stop.Preview=t=>{current=false;return Task.FromResult((object)"stale popup");};incomplete=await LongFlow.Run(4,stop,CancellationToken.None);check(!incomplete.Complete&&entered==0);
    }).GetAwaiter().GetResult();
    check(QtTransferRules.Header("클립보드 이미지 전송",QtTransferKind.Image));check(!QtTransferRules.Header("파일 전송",QtTransferKind.Image));check(QtTransferRules.Send("1개 전송",QtTransferKind.File));check(!QtTransferRules.Send("2개 전송",QtTransferKind.File));
+   check(QtTransferRules.NativeDialogClass("#32770"));check(!QtTransferRules.NativeDialogClass("Qt672QWindowIcon"));check(!QtTransferRules.NativeDialogClass(null));
    File.WriteAllText(report,"PASS: "+count+" Qt image/file popup proof, original-composer exclusion, empty-caption/duplicate/foreign/stale guards, exact-file/count matching, at-most-once uncertain invoke, 2/4/9/20-piece ordered completion and stop/no-retry checks. Fake metadata/actions only. No live Kakao, UIA inspection, clipboard, keyboard or send.");
   }catch(Exception ex){File.WriteAllText(report,"FAIL: "+ex);Environment.ExitCode=1;}}
  }
