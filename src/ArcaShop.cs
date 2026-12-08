@@ -27,8 +27,11 @@ namespace AgitCon {
         public static ImportedPack ParseApi(string id,byte[] json){id=PackId(id);List<ArcaItem> items;using(var stream=new MemoryStream(json))items=(List<ArcaItem>)new DataContractJsonSerializer(typeof(List<ArcaItem>)).ReadObject(stream);
             if(items==null||items.Count<1||items.Count>1000)throw new Exception("아카콘 목록을 읽지 못했어요.");
             var result=new ImportedPack{Pack=new PackRecord{Id="arca:"+id,Title="아카콘 #"+id,Seller="아카라이브"},Entries=new List<Entry>()};
-            foreach(var item in items){if(item.id<=0)throw new Exception("아카콘 번호가 잘못됐어요.");string url=ImageUrl(item.imageUrl);result.Entries.Add(new Entry{PackId=result.Pack.Id,RemoteId=item.id.ToString(),SourceUrl=url,DisplayName="콘 "+(result.Entries.Count+1),Aliases="아카콘, "+id+", "+item.id,Format=Path.GetExtension(new Uri(url).AbsolutePath).TrimStart('.')});}
-            if(result.Entries.Select(e=>e.RemoteId).Distinct().Count()!=result.Entries.Count)throw new Exception("중복된 아카콘 번호가 있어요.");result.Pack.ThumbnailUrl=result.Entries[0].SourceUrl;result.Pack.ThumbnailRemoteId=result.Entries[0].RemoteId;return result;
+            var seen=new Dictionary<long,string>();
+            foreach(var item in items){if(item==null||item.id<=0)throw new Exception("아카콘 번호가 잘못됐어요.");string url=ImageUrl(item.imageUrl),existing;
+                if(seen.TryGetValue(item.id,out existing)){if(!String.Equals(existing,url,StringComparison.Ordinal))throw new Exception("같은 아카콘 번호에 서로 다른 이미지 주소가 있어요.");continue;}
+                seen.Add(item.id,url);result.Entries.Add(new Entry{PackId=result.Pack.Id,RemoteId=item.id.ToString(),SourceUrl=url,DisplayName="콘 "+(result.Entries.Count+1),Aliases="아카콘, "+id+", "+item.id,Format=Path.GetExtension(new Uri(url).AbsolutePath).TrimStart('.')});}
+            result.Pack.ThumbnailUrl=result.Entries[0].SourceUrl;result.Pack.ThumbnailRemoteId=result.Entries[0].RemoteId;return result;
         }
         public static ImportedPack Import(string id,CancellationToken cancel){id=PackId(id);return ParseApi(id,DcShop.Request(new Uri("https://arca.live/api/emoticon/"+id),null,cancel,3*1024*1024,false));}
         public static string RefreshUrl(Entry entry,CancellationToken cancel){var pack=Import(entry.PackId,cancel);var found=pack.Entries.FirstOrDefault(e=>e.RemoteId==entry.RemoteId);if(found==null)throw new Exception("팩에서 이 콘을 찾지 못했어요. 팩을 다시 등록해주세요.");return found.SourceUrl;}

@@ -686,6 +686,7 @@ namespace AgitCon {
             if(args.Contains("--longcon-test")){LongConTests.Run();return;}
             if(args.Contains("--bundle-test")){BundleTests.Run();return;}
             if(args.Contains("--collection-render")){BundleTests.RenderSaved();return;}
+            if(args.Contains("--arca-import-test")){ArcaTests.TestImportDuplicates();return;}
             if(args.Contains("--arca-test")){ArcaTests.Run(args.Contains("--live"));return;}
             int register=Array.IndexOf(args,"--register-arca");if(register>=0&&register+1<args.Length){ArcaTests.Register(args[register+1]);return;}
             Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
