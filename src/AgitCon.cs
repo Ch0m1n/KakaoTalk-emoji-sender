@@ -48,6 +48,7 @@ namespace AgitCon {
         [DataMember] public FloatingOffset FloatingPosition;
         [DataMember] public List<LongPreset> LongCons=new List<LongPreset>();
         [DataMember] public int UiScalePercent;
+        [DataMember] public int PackRailWidth;
     }
     public static class Catalog {
         public static void AuthorizeGifOpen(Settings settings){settings.GifAutoOpen=true;settings.GifConfirmedProcess=0;settings.GifConfirmedStart=0;}
@@ -208,7 +209,7 @@ namespace AgitCon {
             search.TextChanged+=(s,e)=>{ClearDraft(false);if(!switchingRoom&&compact&&anchor!=null)roomQueries[anchor.Key]=search.Text;Render();};var searchField=Ui.Field(search,"콘 이름, 별칭, 팩으로 검색");searchField.Dock=DockStyle.Fill;layout.Controls.Add(searchField,0,3);
             rows.Dock=DockStyle.Fill; rows.FlowDirection=FlowDirection.TopDown; rows.WrapContents=false; rows.AutoScroll=true;
             rows.SizeChanged+=(s,e)=>{foreach(Control c in rows.Controls)c.Width=Math.Max(240,rows.ClientSize.Width-22);};
-            var browse=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=2,ColumnCount=1,Margin=Padding.Empty};browse.RowStyles.Add(new RowStyle(SizeType.Absolute,32));browse.RowStyles.Add(new RowStyle(SizeType.Percent,100));var browseTabs=new FlowLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty};libraryTab=Ui.Button("내 콘",()=>SetLibraryMode(true));recommendTab=Ui.Button("최근 사용",()=>SetLibraryMode(false));libraryTab.Size=recommendTab.Size=new Size(92,30);libraryTab.TabStyle=recommendTab.TabStyle=true;libraryTab.Active=true;browseTabs.Controls.AddRange(new Control[]{libraryTab,recommendTab});browse.Controls.Add(browseTabs,0,0);var browseBody=new Panel{Dock=DockStyle.Fill,Margin=Padding.Empty};library=new LibraryView(Choose,ShowLibraryMenu,Save,BeginStickerSelection);rankedGrid=new LibraryGrid(Choose,ShowLibraryMenu,Save){InteractionStarting=BeginStickerSelection,Dock=DockStyle.Fill,Ranked=true,AccessibleName="문장 추천 격자",Visible=false};browseBody.Controls.Add(rows);browseBody.Controls.Add(rankedGrid);browseBody.Controls.Add(library);rows.Visible=false;browse.Controls.Add(browseBody,0,1);layout.Controls.Add(browse,0,4);
+            var browse=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=2,ColumnCount=1,Margin=Padding.Empty};browse.RowStyles.Add(new RowStyle(SizeType.Absolute,32));browse.RowStyles.Add(new RowStyle(SizeType.Percent,100));var browseTabs=new FlowLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty};libraryTab=Ui.Button("내 콘",()=>SetLibraryMode(true));recommendTab=Ui.Button("최근 사용",()=>SetLibraryMode(false));libraryTab.Size=recommendTab.Size=new Size(92,30);libraryTab.TabStyle=recommendTab.TabStyle=true;libraryTab.Active=true;browseTabs.Controls.AddRange(new Control[]{libraryTab,recommendTab});browse.Controls.Add(browseTabs,0,0);var browseBody=new Panel{Dock=DockStyle.Fill,Margin=Padding.Empty};library=new LibraryView(Choose,ShowLibraryMenu,Save,BeginStickerSelection,0,value=>{if(config!=null){config.PackRailWidth=value;Save();}});rankedGrid=new LibraryGrid(Choose,ShowLibraryMenu,Save){InteractionStarting=BeginStickerSelection,Dock=DockStyle.Fill,Ranked=true,AccessibleName="문장 추천 격자",Visible=false};browseBody.Controls.Add(rows);browseBody.Controls.Add(rankedGrid);browseBody.Controls.Add(library);rows.Visible=false;browse.Controls.Add(browseBody,0,1);layout.Controls.Add(browse,0,4);
             detail.Text="결과 선택 후 별칭 편집 (쉼표로 구분)"; detail.Dock=DockStyle.Fill; layout.Controls.Add(detail,0,5);
             aliases.AccessibleName="선택한 콘의 별칭";
             aliases.TextChanged+=(s,e)=>{ if(!editing && selected!=null) detail.Text="별칭을 바꿨으면 저장을 눌러주세요";};var aliasField=Ui.Field(aliases,"선택한 콘의 별칭");aliasField.Dock=DockStyle.Fill;layout.Controls.Add(aliasField,0,6);
@@ -229,6 +230,7 @@ namespace AgitCon {
             Action<uint,long> verifiedGif=(pid,start)=>{config.GifConfirmedProcess=pid;config.GifConfirmedStart=start;Save();};
             Action suspendGif=()=>{config.GifAutoOpen=false;config.GifConfirmedProcess=0;config.GifConfirmedStart=0;Save();};
             previewPaste.ConfigurePersistentGif(config.GifAutoOpen,config.GifConfirmedProcess,config.GifConfirmedStart,suspendGif,verifiedGif);
+            library.RestoreRailWidth(config.PackRailWidth);
             previewPaste.ConfigureGifDirectSend(config.GifDirectSend);
             var gifDirectMenu=new ToolStripMenuItem("움짤 클릭 시 바로 전송 (확인창 자동 처리)"){Checked=config.GifDirectSend,CheckOnClick=true};
             gifDirectMenu.Click+=(s,e)=>SetGifDirectSend(gifDirectMenu.Checked);
@@ -584,6 +586,7 @@ namespace AgitCon {
             if(args.Contains("--gif-direct-test")){PreviewPaste.TestDirectGif();return;}
             if(args.Contains("--attachment-flow-test")){PreviewPaste.TestFlow();return;}
             if(args.Contains("--scroll-repaint-test")){Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);LibraryGrid.TestScrollRepaint();return;}
+            if(args.Contains("--rail-size-test")){LibraryView.TestRailSize();return;}
             if(args.Contains("--rail-lifetime-test")){Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);LibraryView.TestRailLifetime();return;}
             if(args.Contains("--copy-refresh-test")){MainForm.TestCopyRefreshRace();return;}
             if(args.Contains("--send-size-test")){AssetCodec.TestSendSize();return;}

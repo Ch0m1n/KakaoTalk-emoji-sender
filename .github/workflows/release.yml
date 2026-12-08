@@ -38,7 +38,7 @@ jobs:
       - name: Sender and lifetime regressions
         shell: pwsh
         run: |
-          ./tools/test-build.ps1 -OutputName "AgitCon-$env:ARCHITECTURE.exe" -Flags @('--arca-import-test','--bundle-test','--photo-native-test','--qt-transfer-test','--autoplay-integration-test','--dpi-policy-test','--dpi-geometry-test','--ui-zoom-test','--hover-animation-test','--thumbnail-memory-test','--thumbnail-cache-test','--scroll-repaint-test','--arca-search-test','--app-update-test','--longcon-test','--release-self-check','--copy-refresh-test','--preview-paste-test','--attachment-flow-test','--floating-test','--floating-position-test','--draft-test')
+          ./tools/test-build.ps1 -OutputName "AgitCon-$env:ARCHITECTURE.exe" -Flags @('--rail-size-test','--rail-lifetime-test','--arca-import-test','--bundle-test','--photo-native-test','--qt-transfer-test','--autoplay-integration-test','--dpi-policy-test','--dpi-geometry-test','--ui-zoom-test','--hover-animation-test','--thumbnail-memory-test','--thumbnail-cache-test','--scroll-repaint-test','--arca-search-test','--app-update-test','--longcon-test','--release-self-check','--copy-refresh-test','--preview-paste-test','--attachment-flow-test','--floating-test','--floating-position-test','--draft-test')
           if($env:ARCHITECTURE -eq 'x64'){./tools/test-updater-identity.ps1}
           python tools/test-import-portable.py
           if($LASTEXITCODE){throw 'Data migration failed'}
